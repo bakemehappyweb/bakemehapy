@@ -15,8 +15,8 @@
     "UPLOAD_LINK_TTL_SECONDS": "86400",
     "MAX_UPLOAD_BYTES": "8388608",
     "VITE_SITE_URL": "https://bakemehappy.pages.dev",
-    "VITE_R2_PUBLIC_URL": "",
-    "R2_SYNC_ON_BUILD": "0",
+    "VITE_R2_PUBLIC_URL": "https://pub-e6fccff9c0e34060b6d4a01d6323b5a5.r2.dev",
+    "R2_SYNC_ON_BUILD": "1",
     "R2_SYNC_BRANCH": "main",
     "R2_PUBLIC_BUCKET_NAME": "bakemehappy-assets"
   }
