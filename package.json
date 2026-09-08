@@ -1,0 +1,50 @@
+{
+  "name": "bakemehappy",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "predev": "node scripts/prepare-product-images.js && node scripts/generate-asset-versions.js && node scripts/generate-seo-files.js",
+    "dev": "vite",
+    "prebuild": "node scripts/prepare-product-images.js && node scripts/generate-asset-versions.js && node scripts/generate-seo-files.js && node scripts/sync-images-on-pages-build.js",
+    "build": "vite build",
+    "postbuild": "node scripts/prune-build-assets.js",
+    "lint": "eslint .",
+    "check": "npm run lint && npm run build",
+    "preview": "vite preview",
+    "pages:dev": "npm run build && wrangler pages dev dist",
+    "pages:deploy": "npm run build && wrangler pages deploy dist",
+    "pages:deploy:r2": "npm run r2:sync && npm run build && wrangler pages deploy dist",
+    "r2:check": "node scripts/check-r2-config.js",
+    "r2:sync": "node scripts/prepare-product-images.js && node scripts/generate-asset-versions.js && npm run r2:check && node scripts/sync-images-to-r2.js",
+    "r2:sync:full": "npm run r2:sync -- --force-all",
+    "r2:lifecycle": "wrangler r2 bucket lifecycle add bakemehappy-private-uploads delete-temporary-uploads temp-uploads/ --expire-days 1",
+    "prepare:brand-assets": "node scripts/prepare-brand-assets.js",
+    "prepare:product-images": "node scripts/prepare-product-images.js",
+    "prepare:asset-versions": "node scripts/generate-asset-versions.js",
+    "prepare:seo": "node scripts/generate-seo-files.js"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^9.17.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "eslint-plugin-react-refresh": "^0.4.16",
+    "globals": "^15.14.0",
+    "postcss": "^8.4.49",
+    "repomix": "^1.18.0",
+    "sharp": "^0.35.2",
+    "tailwindcss": "^3.4.17",
+    "vite": "^6.0.5",
+    "wrangler": "^4.119.0"
+  }
+}

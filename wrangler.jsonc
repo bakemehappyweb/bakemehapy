@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "bakemehappy",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-08-18",
+  "upload_source_maps": true,
+  "r2_buckets": [
+    {
+      "binding": "ORDER_UPLOADS",
+      "bucket_name": "bakemehappy-private-uploads",
+      "preview_bucket_name": "bakemehappy-private-uploads"
+    }
+  ],
+  "vars": {
+    "UPLOAD_LINK_TTL_SECONDS": "86400",
+    "MAX_UPLOAD_BYTES": "8388608",
+    "VITE_SITE_URL": "https://bakemehappy.pages.dev",
+    "VITE_R2_PUBLIC_URL": "",
+    "R2_SYNC_ON_BUILD": "0",
+    "R2_SYNC_BRANCH": "main",
+    "R2_PUBLIC_BUCKET_NAME": "bakemehappy-assets"
+  }
+}

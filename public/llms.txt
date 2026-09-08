@@ -1,0 +1,10 @@
+# Bake Me Happy
+
+Bake Me Happy es una pastelería artesanal de Trujillo, Perú, especializada en tortas temáticas, tortas clásicas y pedidos personalizados.
+
+## Secciones principales
+
+- [Inicio](https://bakemehappy.pages.dev/)
+- [Quiénes somos](https://bakemehappy.pages.dev/quienes-somos)
+- [Tienda](https://bakemehappy.pages.dev/tienda)
+- [Cómo hago mi pedido](https://bakemehappy.pages.dev/pedido)
