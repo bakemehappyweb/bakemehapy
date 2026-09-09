@@ -10,6 +10,7 @@ import {
   CATALOG_PRELOAD,
   IMAGE_ASSETS,
   IMAGE_SIZES,
+  IMAGE_SOURCE_WIDTHS,
   RESPONSIVE_IMAGE_WIDTHS,
   getCatalogPreloadCount,
 } from "./data/imageDelivery";
@@ -21,7 +22,8 @@ import {
 } from "./utils/assets";
 
 const AboutPage = lazy(() => import("./pages/AboutPage"));
-const CatalogPage = lazy(() => import("./pages/CatalogPage"));
+const loadCatalogPage = () => import("./pages/CatalogPage");
+const CatalogPage = lazy(loadCatalogPage);
 const OrderPage = lazy(() => import("./pages/OrderPage"));
 const ProductPage = lazy(() => import("./pages/ProductPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
@@ -35,6 +37,15 @@ function preloadAboutImage() {
     responsiveWidths: RESPONSIVE_IMAGE_WIDTHS.product,
     sizes: IMAGE_SIZES.editorial,
     sourceWidth: 1536,
+  });
+}
+
+function preloadHeroImage() {
+  return preloadImageAsset(IMAGE_ASSETS.heroPrimary, {
+    fetchPriority: "high",
+    responsiveWidths: RESPONSIVE_IMAGE_WIDTHS.hero,
+    sizes: IMAGE_SIZES.hero,
+    sourceWidth: IMAGE_SOURCE_WIDTHS.hero,
   });
 }
 
@@ -97,6 +108,14 @@ function getCatalogPreviewProducts(location) {
   return matchingProducts.slice(0, getCatalogPreloadCount(isDesktop));
 }
 
+function preloadCatalogPreview(location) {
+  return Promise.all(
+    getCatalogPreviewProducts(location).map((product, index) =>
+      preloadCatalogProductImage(product, index === 0 ? "high" : "auto"),
+    ),
+  );
+}
+
 function PageLoadingFallback() {
   return (
     <div
@@ -123,6 +142,41 @@ export default function App() {
     () => getSeoForLocation(currentLocation, currentPath),
     [currentLocation, currentPath],
   );
+  useEffect(() => {
+    if (currentPath !== "/") return undefined;
+
+    let cancelled = false;
+    let idleId;
+    let usesIdleCallback = false;
+    const warmCatalog = () => {
+      if (cancelled) return;
+      void loadCatalogPage();
+      void preloadCatalogPreview("/tienda");
+    };
+    const scheduleCatalogWarmup = () => {
+      if (cancelled) return;
+
+      if ("requestIdleCallback" in window) {
+        usesIdleCallback = true;
+        idleId = window.requestIdleCallback(warmCatalog, { timeout: 2000 });
+      } else {
+        idleId = window.setTimeout(warmCatalog, 300);
+      }
+    };
+
+    // El hero ya se solicita desde el <head>. Esta llamada comparte esa descarga
+    // y posterga la precarga de Tienda hasta que la imagen principal esté lista.
+    void preloadHeroImage().finally(scheduleCatalogWarmup);
+
+    return () => {
+      cancelled = true;
+      if (usesIdleCallback && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleId);
+      } else if (idleId !== undefined) {
+        window.clearTimeout(idleId);
+      }
+    };
+  }, [currentPath]);
 
   useEffect(() => {
     const handlePopState = () => setCurrentLocation(getCurrentLocation());
@@ -195,12 +249,8 @@ export default function App() {
       const pathname = normalizePathname(destination.pathname);
 
       if (pathname === "/tienda") {
-        getCatalogPreviewProducts(destination.href).forEach((product, index) => {
-          void preloadCatalogProductImage(
-            product,
-            index === 0 ? "high" : "auto",
-          );
-        });
+        void loadCatalogPage();
+        void preloadCatalogPreview(destination.href);
         return;
       }
 
@@ -219,10 +269,14 @@ export default function App() {
     document.addEventListener("pointerover", prepareLinkedRoute, {
       passive: true,
     });
+    document.addEventListener("pointerdown", prepareLinkedRoute, {
+      passive: true,
+    });
     document.addEventListener("focusin", prepareLinkedRoute);
 
     return () => {
       document.removeEventListener("pointerover", prepareLinkedRoute);
+      document.removeEventListener("pointerdown", prepareLinkedRoute);
       document.removeEventListener("focusin", prepareLinkedRoute);
     };
   }, []);
@@ -241,12 +295,7 @@ export default function App() {
     }
 
     if (currentPath === "/tienda") {
-      getCatalogPreviewProducts(currentLocation).forEach((product, index) => {
-        void preloadCatalogProductImage(
-          product,
-          index === 0 ? "high" : "auto",
-        );
-      });
+      void preloadCatalogPreview(currentLocation);
       return;
     }
 

@@ -69,7 +69,8 @@ function EditorialImage({
         style={{ objectPosition: imagePosition }}
         loading={loading}
         decoding="async"
-        revealWhenReady
+        revealWhenReady={loading === "lazy"}
+        showPlaceholder={loading === "eager"}
         responsiveWidths={RESPONSIVE_IMAGE_WIDTHS.product}
         sourceWidth={sourceWidth}
         sizes={IMAGE_SIZES.editorial}

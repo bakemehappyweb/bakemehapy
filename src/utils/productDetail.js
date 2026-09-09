@@ -160,25 +160,63 @@ export function getLocalDateValue(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
-export const MINIMUM_DELIVERY_LEAD_DAYS = 2;
+export const MINIMUM_DELIVERY_LEAD_HOURS = 24;
+export const DELIVERY_OPENING_HOUR = 7;
+export const DELIVERY_CLOSING_HOUR = 21;
 
-export function getMinimumDeliveryDateValue(today = new Date()) {
-  const minimumDate = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate() + MINIMUM_DELIVERY_LEAD_DAYS,
-  );
+function roundUpToMinute(date) {
+  const roundedDate = new Date(date);
 
-  return getLocalDateValue(minimumDate);
+  if (roundedDate.getSeconds() || roundedDate.getMilliseconds()) {
+    roundedDate.setMinutes(roundedDate.getMinutes() + 1);
+  }
+
+  roundedDate.setSeconds(0, 0);
+  return roundedDate;
 }
 
-export function isDeliveryDateAllowed(value, today = new Date()) {
+export function getMinimumDeliveryDateTime(now = new Date()) {
+  const minimumDateTime = roundUpToMinute(
+    new Date(now.getTime() + MINIMUM_DELIVERY_LEAD_HOURS * 60 * 60 * 1000),
+  );
+  const selectedMinutes =
+    minimumDateTime.getHours() * 60 + minimumDateTime.getMinutes();
+  const openingMinutes = DELIVERY_OPENING_HOUR * 60;
+  const closingMinutes = DELIVERY_CLOSING_HOUR * 60;
+
+  if (selectedMinutes < openingMinutes) {
+    minimumDateTime.setHours(DELIVERY_OPENING_HOUR, 0, 0, 0);
+  } else if (selectedMinutes > closingMinutes) {
+    minimumDateTime.setDate(minimumDateTime.getDate() + 1);
+    minimumDateTime.setHours(DELIVERY_OPENING_HOUR, 0, 0, 0);
+  }
+
+  return minimumDateTime;
+}
+
+export function getMinimumDeliveryDateValue(now = new Date()) {
+  return getLocalDateValue(getMinimumDeliveryDateTime(now));
+}
+
+export function getMinimumDeliveryTimeValue(dateValue, now = new Date()) {
+  const minimumDateTime = getMinimumDeliveryDateTime(now);
+
+  if (dateValue !== getLocalDateValue(minimumDateTime)) {
+    return `${String(DELIVERY_OPENING_HOUR).padStart(2, "0")}:00`;
+  }
+
+  return `${String(minimumDateTime.getHours()).padStart(2, "0")}:${String(
+    minimumDateTime.getMinutes(),
+  ).padStart(2, "0")}`;
+}
+
+export function isDeliveryDateAllowed(value, now = new Date()) {
   const parsedDate = parseLocalDate(value);
 
   return (
     parsedDate !== null &&
     getLocalDateValue(parsedDate) === value &&
-    value >= getMinimumDeliveryDateValue(today)
+    value >= getMinimumDeliveryDateValue(now)
   );
 }
 
@@ -203,9 +241,6 @@ export function formatDisplayTime(value) {
   return `${displayHours}:${minutes} ${period}`;
 }
 
-export const DELIVERY_OPENING_HOUR = 7;
-export const DELIVERY_CLOSING_HOUR = 21;
-
 export function isDeliveryTimeWithinRange(value) {
   if (!/^\d{2}:\d{2}$/.test(value ?? "")) return false;
 
@@ -217,6 +252,51 @@ export function isDeliveryTimeWithinRange(value) {
     selectedMinutes >= DELIVERY_OPENING_HOUR * 60 &&
     selectedMinutes <= DELIVERY_CLOSING_HOUR * 60
   );
+}
+
+export function isDeliveryScheduleAllowed(dateValue, timeValue, now = new Date()) {
+  if (
+    !isDeliveryDateAllowed(dateValue, now) ||
+    !isDeliveryTimeWithinRange(timeValue)
+  ) {
+    return false;
+  }
+
+  const date = parseLocalDate(dateValue);
+  const [hours, minutes] = timeValue.split(":").map(Number);
+  const selectedDateTime = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+    hours,
+    minutes,
+  );
+
+  return selectedDateTime >= getMinimumDeliveryDateTime(now);
+}
+
+export function getDeliveryScheduleError(dateValue, timeValue, now = new Date()) {
+  if (!dateValue || !timeValue) {
+    return "Selecciona la fecha y la hora de entrega.";
+  }
+
+  if (!isDeliveryTimeWithinRange(timeValue)) {
+    return "Selecciona una hora entre las 7:00 a. m. y las 9:00 p. m.";
+  }
+
+  if (!isDeliveryScheduleAllowed(dateValue, timeValue, now)) {
+    const minimumDateTime = getMinimumDeliveryDateTime(now);
+    const minimumDate = getLocalDateValue(minimumDateTime);
+    const minimumTime = getMinimumDeliveryTimeValue(minimumDate, now);
+
+    return `La entrega más próxima es el ${formatDisplayDate(
+      minimumDate,
+    )} a las ${formatDisplayTime(
+      minimumTime,
+    )}. Elige una fecha y hora con al menos 24 horas de anticipación.`;
+  }
+
+  return "";
 }
 
 function getGuideLabel(size) {

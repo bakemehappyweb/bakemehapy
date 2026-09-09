@@ -644,6 +644,7 @@ export default function Catalog() {
                     <ProductCard
                       product={product}
                       priority={index < catalogPreloadCount}
+                      highPriority={index === 0}
                     />
                   </div>
                 ))}

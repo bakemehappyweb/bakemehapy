@@ -40,6 +40,9 @@ export const IMAGE_SIZES = Object.freeze({
   editorial: "(min-width: 768px) 46vw, calc(100vw - 40px)",
   addOn: "64px",
   hero: "100vw",
+  // En un hero alto, object-cover amplía la imagen por su altura. Esta pista
+  // permite que móviles de alta densidad elijan el original de 1672 px.
+  heroTallCover: "(max-width: 639px) 836px, 100vw",
   logo: "60px",
 });
 

@@ -29,6 +29,7 @@ import {
   formatSoles,
   getComplementOptions,
   getCurrencyAmount,
+  getDeliveryScheduleError,
   getOptionSurcharge,
   getOptionValue,
   getPreparationTime,
@@ -103,6 +104,7 @@ export default function ProductPage({ currentPath }) {
   const [giftCandle, setGiftCandle] = useState("No");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
+  const [scheduleError, setScheduleError] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [selectedComplements, setSelectedComplements] = useState({});
   const [activeGalleryIndex, setActiveGalleryIndex] = useState(0);
@@ -126,6 +128,7 @@ export default function ProductPage({ currentPath }) {
     setGiftCandle("No");
     setDate("");
     setTime("");
+    setScheduleError("");
     setQuantity(1);
     setSelectedComplements({});
     setActiveGalleryIndex(0);
@@ -208,6 +211,28 @@ export default function ProductPage({ currentPath }) {
     });
   }
 
+  function handleDeliveryDateChange(nextDate) {
+    setDate(nextDate);
+    setScheduleError("");
+  }
+
+  function handleDeliveryTimeChange(nextTime) {
+    setTime(nextTime);
+    setScheduleError("");
+  }
+
+  function handleWhatsAppClick(event) {
+    const deliveryScheduleError = getDeliveryScheduleError(date, time);
+
+    if (deliveryScheduleError) {
+      event.preventDefault();
+      setScheduleError(deliveryScheduleError);
+      return;
+    }
+
+    setScheduleError("");
+  }
+
   const whatsappMessage = [
     `Hola, vengo de la página web de Bake Me Happy. Quisiera cotizar: ${product.name}.`,
     quantityProduct
@@ -257,6 +282,15 @@ export default function ProductPage({ currentPath }) {
   ]
     .filter(Boolean)
     .join("\n");
+
+  const deliveryDateTimeFields = (
+    <DateTimeFields
+      date={date}
+      time={time}
+      onDateChange={handleDeliveryDateChange}
+      onTimeChange={handleDeliveryTimeChange}
+    />
+  );
 
   return (
     <section className="overflow-x-hidden bg-cream pb-20 pt-24 sm:pb-28 sm:pt-28 lg:pt-[10.5rem]">
@@ -570,12 +604,7 @@ export default function ProductPage({ currentPath }) {
                 <div className="mt-5">
                   {classicCake ? (
                     <div className="space-y-4">
-                      <DateTimeFields
-                        date={date}
-                        time={time}
-                        onDateChange={setDate}
-                        onTimeChange={setTime}
-                      />
+                      {deliveryDateTimeFields}
                       {showGiftCandleOption && (
                         <GiftCandleOptions
                           value={giftCandle}
@@ -598,12 +627,7 @@ export default function ProductPage({ currentPath }) {
                     </div>
                   ) : quantityProduct ? (
                     <div className="space-y-4">
-                      <DateTimeFields
-                        date={date}
-                        time={time}
-                        onDateChange={setDate}
-                        onTimeChange={setTime}
-                      />
+                      {deliveryDateTimeFields}
                       {miniCake && showGiftCandleOption && (
                         <GiftCandleOptions
                           value={giftCandle}
@@ -646,12 +670,7 @@ export default function ProductPage({ currentPath }) {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      <DateTimeFields
-                        date={date}
-                        time={time}
-                        onDateChange={setDate}
-                        onTimeChange={setTime}
-                      />
+                      {deliveryDateTimeFields}
                       {showGiftCandleOption && (
                         <GiftCandleOptions
                           value={giftCandle}
@@ -708,11 +727,17 @@ export default function ProductPage({ currentPath }) {
                     </div>
                   </div>
 
+                  {scheduleError && (
+                    <p className="text-sm font-semibold text-red-700" role="alert">
+                      {scheduleError}
+                    </p>
+                  )}
 
                   <a
                     href={getWhatsAppUrl(whatsappMessage)}
                     target="_blank"
                     rel="noreferrer"
+                    onClick={handleWhatsAppClick}
                     className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-ink px-6 py-3 text-base font-semibold text-white shadow-soft transition-colors duration-200 hover:bg-plum"
                   >
                     <MessageCircle size={19} aria-hidden="true" />

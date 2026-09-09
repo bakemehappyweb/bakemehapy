@@ -103,7 +103,9 @@ export default function Hero({ onOpenOrderModal }) {
               decoding="async"
               responsiveWidths={RESPONSIVE_IMAGE_WIDTHS.hero}
               sourceWidth={IMAGE_SOURCE_WIDTHS.hero}
-              sizes={IMAGE_SIZES.hero}
+              sizes={
+                index === 0 ? IMAGE_SIZES.hero : IMAGE_SIZES.heroTallCover
+              }
               showPlaceholder={index === 0}
               onLoad={() => markSlideAsLoaded(index)}
               width="1672"

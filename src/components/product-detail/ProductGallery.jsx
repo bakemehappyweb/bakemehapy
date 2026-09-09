@@ -108,7 +108,7 @@ export default function ProductGallery({ product, activeIndex, onSelect }) {
             fetchPriority="high"
             loading="eager"
             decoding="async"
-            revealWhenReady
+            showPlaceholder
             responsiveWidths={RESPONSIVE_IMAGE_WIDTHS.product}
             sourceWidth={IMAGE_SOURCE_WIDTHS.product}
             sizes={IMAGE_SIZES.productDetail}

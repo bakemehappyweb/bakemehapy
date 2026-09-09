@@ -4,6 +4,7 @@ import {
   getAssetSrcSet,
   getAssetUrl,
   getLocalAssetUrl,
+  hasPreloadedImageAsset,
   rememberRemoteAssetFailure,
   R2_ASSETS_ENABLED,
 } from "../utils/assets";
@@ -21,6 +22,7 @@ export default function AssetImage({
   responsiveWidths = [],
   showPlaceholder = false,
   sourceWidth,
+  loadingIndicatorDelay = 0,
   loading = "eager",
   ...imageProps
 }) {
@@ -32,7 +34,16 @@ export default function AssetImage({
   });
   const [resolvedSource, setResolvedSource] = useState(remoteSource);
   const shouldShowPlaceholder = revealWhenReady || showPlaceholder;
-  const [loadState, setLoadState] = useState("loading");
+  const [loadState, setLoadState] = useState(() =>
+    hasPreloadedImageAsset(src) ? "ready" : "loading",
+  );
+  const [isLoadingIndicatorVisible, setIsLoadingIndicatorVisible] =
+    useState(
+      () =>
+        shouldShowPlaceholder &&
+        loading !== "lazy" &&
+        !hasPreloadedImageAsset(src),
+    );
   const [isTimeoutArmed, setIsTimeoutArmed] = useState(loading !== "lazy");
   const imageRef = useRef(null);
   const requestedAssetRef = useRef(src);
@@ -51,7 +62,7 @@ export default function AssetImage({
     requestedAssetRef.current = src;
     attemptedLocalFallbackRef.current = remoteSource === localSource;
     setResolvedSource(remoteSource);
-    setLoadState("loading");
+    setLoadState(hasPreloadedImageAsset(src) ? "ready" : "loading");
   }, [localSource, remoteSource, src]);
 
   useEffect(() => {
@@ -79,6 +90,36 @@ export default function AssetImage({
     observer.observe(image);
     return () => observer.disconnect();
   }, [loading, src]);
+
+  useEffect(() => {
+    if (
+      !shouldShowPlaceholder ||
+      !isTimeoutArmed ||
+      loadState !== "loading"
+    ) {
+      setIsLoadingIndicatorVisible(false);
+      return undefined;
+    }
+
+    const delay = Math.max(0, Number(loadingIndicatorDelay) || 0);
+    if (delay === 0) {
+      setIsLoadingIndicatorVisible(true);
+      return undefined;
+    }
+
+    setIsLoadingIndicatorVisible(false);
+    const indicatorTimer = window.setTimeout(() => {
+      setIsLoadingIndicatorVisible(true);
+    }, delay);
+
+    return () => window.clearTimeout(indicatorTimer);
+  }, [
+    isTimeoutArmed,
+    loadState,
+    loadingIndicatorDelay,
+    shouldShowPlaceholder,
+    src,
+  ]);
 
   useEffect(() => {
     if (
@@ -158,7 +199,9 @@ export default function AssetImage({
       {shouldShowPlaceholder && (
         <span
           className={`asset-image-placeholder pointer-events-none absolute inset-0 z-[1] overflow-hidden transition-opacity duration-150 motion-reduce:transition-none ${
-            isReady ? "opacity-0" : "opacity-100"
+            hasError || isLoadingIndicatorVisible
+              ? "opacity-100"
+              : "opacity-0"
           }`}
           data-image-placeholder={
             isReady ? "ready" : hasError ? "error" : "loading"

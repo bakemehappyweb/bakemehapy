@@ -33,6 +33,7 @@ const R2_ASSET_ORIGIN = R2_ASSETS_ENABLED
   ? new URL(configuredR2BaseUrl).origin
   : "";
 const imagePreloadCache = new Map();
+const readyImageAssets = new Set();
 const failedRemoteAssets = new Set();
 const FAILED_REMOTE_ASSETS_STORAGE_KEY = "bmh:r2-failed-assets:v1";
 
@@ -62,6 +63,10 @@ function getFailureCacheKey(source) {
 
 export function hasRemoteAssetFailed(source) {
   return failedRemoteAssets.has(getFailureCacheKey(source));
+}
+
+export function hasPreloadedImageAsset(source) {
+  return readyImageAssets.has(getFailureCacheKey(source));
 }
 
 export function rememberRemoteAssetFailure(source) {
@@ -305,6 +310,9 @@ export function preloadImageAsset(
         fallbackSource: localSource,
         fallbackSourceSet: localSourceSet,
         sizes,
+      }).then((loaded) => {
+        if (loaded) readyImageAssets.add(getFailureCacheKey(source));
+        return loaded;
       }),
     );
   }

@@ -154,7 +154,7 @@ export default defineConfig(({ mode }) => {
             {
               tag: "script",
               children: getInitialImagePreloadScript(assetBaseUrl),
-              injectTo: "head",
+              injectTo: "head-prepend",
             },
           ];
 

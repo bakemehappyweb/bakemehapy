@@ -14,12 +14,9 @@ import {
 import { getWhatsAppPreparingUrl, getWhatsAppUrl } from "../data/site";
 import { cakeFlavors, fillingFlavors, sizeGuide } from "../data/products";
 import {
-  formatDisplayDate,
   formatSoles,
-  getMinimumDeliveryDateValue,
+  getDeliveryScheduleError,
   getOptionSurcharge,
-  isDeliveryDateAllowed,
-  isDeliveryTimeWithinRange,
   resolveOptionSurcharges,
 } from "../utils/productDetail";
 import { optimizeReferenceImage } from "../utils/referenceImageCompression";
@@ -482,22 +479,12 @@ export default function CustomOrderModal({ isOpen, onClose }) {
     event.preventDefault();
     setUploadError("");
 
-    if (!form.date || !form.time) {
-      setScheduleError("Selecciona la fecha y la hora de entrega.");
-      return;
-    }
-
-    if (!isDeliveryDateAllowed(form.date)) {
-      setScheduleError(
-        `Selecciona una fecha desde ${formatDisplayDate(getMinimumDeliveryDateValue())}. Los pedidos requieren al menos 2 días de anticipación.`,
-      );
-      return;
-    }
-
-    if (!isDeliveryTimeWithinRange(form.time)) {
-      setScheduleError(
-        "Selecciona una hora entre las 7:00 a. m. y las 9:00 p. m.",
-      );
+    const deliveryScheduleError = getDeliveryScheduleError(
+      form.date,
+      form.time,
+    );
+    if (deliveryScheduleError) {
+      setScheduleError(deliveryScheduleError);
       return;
     }
 

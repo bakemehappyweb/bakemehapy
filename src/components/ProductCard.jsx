@@ -8,7 +8,11 @@ import { getProductPriceLabel } from "../utils/productPrice";
 import { preloadProductAssets } from "../utils/assets";
 import AssetImage from "./AssetImage";
 
-export default function ProductCard({ product, priority = false }) {
+export default function ProductCard({
+  product,
+  priority = false,
+  highPriority = priority,
+}) {
   const mainPrice = getProductPriceLabel(product);
   const showTwoTierTag =
     product.category === "Tortas tematicas" &&
@@ -31,9 +35,10 @@ export default function ProductCard({ product, priority = false }) {
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]"
           style={{ objectPosition: product.imagePosition }}
           loading={priority ? "eager" : "lazy"}
-          fetchPriority={priority ? "high" : "auto"}
+          fetchPriority={highPriority ? "high" : "auto"}
           decoding="async"
-          revealWhenReady
+          revealWhenReady={!priority}
+          showPlaceholder={priority}
           responsiveWidths={RESPONSIVE_IMAGE_WIDTHS.product}
           sourceWidth={IMAGE_SOURCE_WIDTHS.product}
           sizes={IMAGE_SIZES.catalogCard}

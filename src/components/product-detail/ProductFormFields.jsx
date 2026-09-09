@@ -24,8 +24,10 @@ import {
   formatSoles,
   getLocalDateValue,
   getMinimumDeliveryDateValue,
+  getMinimumDeliveryTimeValue,
   getOptionValue,
   getSelectHelper,
+  isDeliveryScheduleAllowed,
   parseLocalDate,
 } from "../../utils/productDetail";
 
@@ -343,7 +345,7 @@ function DatePickerField({
           </div>
 
           <p className="mt-3 text-center text-xs font-medium text-ink/55">
-            Pedidos con mínimo 2 días de anticipación.
+            Pedidos con mínimo 24 horas de anticipación.
           </p>
 
           <div className="mt-3 flex items-center justify-between border-t border-blush/20 pt-3">
@@ -373,6 +375,7 @@ function DatePickerField({
 function TimePickerField({
   value,
   onChange,
+  selectedDate,
   label = "Hora",
   popoverPlacement = "bottom",
 }) {
@@ -406,14 +409,36 @@ function TimePickerField({
     popoverRef,
   );
 
+  const scheduleReferenceTime = new Date();
+  const isTimeAllowed = (timeValue) =>
+    !selectedDate ||
+    isDeliveryScheduleAllowed(
+      selectedDate,
+      timeValue,
+      scheduleReferenceTime,
+    );
+  const minimumTimeValue = getMinimumDeliveryTimeValue(
+    selectedDate,
+    scheduleReferenceTime,
+  );
+  const getMinutesForHour = (hour) =>
+    hour === String(CLOSING_HOUR) ? ["00"] : CUSTOM_TIME_MINUTES;
+  const getFirstAvailableMinute = (hour) =>
+    getMinutesForHour(hour).find((minute) =>
+      isTimeAllowed(`${hour}:${minute}`),
+    );
+
   const selectTime = (timeValue) => {
+    if (!isTimeAllowed(timeValue)) return;
     onChange(timeValue);
     setIsOpen(false);
   };
 
   const togglePicker = () => {
-    if (!isOpen && value) {
-      const [selectedHour, selectedMinute] = value.split(":");
+    if (!isOpen) {
+      const initialTime =
+        value && isTimeAllowed(value) ? value : minimumTimeValue;
+      const [selectedHour, selectedMinute] = initialTime.split(":");
 
       if (CUSTOM_TIME_HOURS.includes(selectedHour)) {
         setCustomHour(selectedHour);
@@ -430,11 +455,11 @@ function TimePickerField({
     setIsOpen((current) => !current);
   };
 
-  const availableMinutes =
-    customHour === String(CLOSING_HOUR) ? ["00"] : CUSTOM_TIME_MINUTES;
+  const availableMinutes = getMinutesForHour(customHour);
   const customTime = `${customHour}:${
     customHour === String(CLOSING_HOUR) ? "00" : customMinute
   }`;
+  const isCustomTimeAllowed = isTimeAllowed(customTime);
 
   return (
     <div ref={containerRef} className={`relative ${FORM_FIELD_STACK_CLASS}`}>
@@ -490,17 +515,26 @@ function TimePickerField({
                   onChange={(event) => {
                     const nextHour = event.target.value;
                     setCustomHour(nextHour);
-                    if (nextHour === String(CLOSING_HOUR)) {
-                      setCustomMinute("00");
-                    }
+                    setCustomMinute(
+                      getFirstAvailableMinute(nextHour) ??
+                        getMinutesForHour(nextHour)[0],
+                    );
                   }}
                   aria-label="Hora específica"
                 >
-                  {CUSTOM_TIME_HOURS.map((hour) => (
-                    <option key={hour} value={hour}>
-                      {formatDisplayTime(`${hour}:00`)}
-                    </option>
-                  ))}
+                  {CUSTOM_TIME_HOURS.map((hour) => {
+                    const firstAvailableMinute = getFirstAvailableMinute(hour);
+
+                    return (
+                      <option
+                        key={hour}
+                        value={hour}
+                        disabled={!firstAvailableMinute}
+                      >
+                        {formatDisplayTime(`${hour}:00`)}
+                      </option>
+                    );
+                  })}
                 </select>
               </label>
 
@@ -520,7 +554,11 @@ function TimePickerField({
                   aria-label="Minutos específicos"
                 >
                   {availableMinutes.map((minute) => (
-                    <option key={minute} value={minute}>
+                    <option
+                      key={minute}
+                      value={minute}
+                      disabled={!isTimeAllowed(`${customHour}:${minute}`)}
+                    >
                       {minute}
                     </option>
                   ))}
@@ -530,11 +568,19 @@ function TimePickerField({
 
             <button
               type="button"
-              className="mt-3 min-h-11 w-full rounded-lg bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-plum focus:outline-none focus:ring-4 focus:ring-plum/15"
+              className="mt-3 min-h-11 w-full rounded-lg bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-plum focus:outline-none focus:ring-4 focus:ring-plum/15 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-ink"
               onClick={() => selectTime(customTime)}
+              disabled={!isCustomTimeAllowed}
             >
               Usar {formatDisplayTime(customTime)}
             </button>
+
+            {selectedDate && (
+              <p className="mt-3 text-center text-xs font-medium text-ink/55">
+                Para esta fecha, el primer horario disponible es a las{" "}
+                {formatDisplayTime(minimumTimeValue)}.
+              </p>
+            )}
           </div>
 
           <div className="mt-3 flex justify-end">
@@ -564,16 +610,25 @@ export function DateTimeFields({
   onTimeChange,
   popoverPlacement = "bottom",
 }) {
+  const handleDateChange = (nextDate) => {
+    onDateChange(nextDate);
+
+    if (time && !isDeliveryScheduleAllowed(nextDate, time)) {
+      onTimeChange("");
+    }
+  };
+
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <DatePickerField
         value={date}
-        onChange={onDateChange}
+        onChange={handleDateChange}
         popoverPlacement={popoverPlacement}
       />
       <TimePickerField
         value={time}
         onChange={onTimeChange}
+        selectedDate={date}
         popoverPlacement={popoverPlacement}
       />
     </div>
