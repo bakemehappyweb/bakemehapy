@@ -103,6 +103,7 @@ export default function Hero({ onOpenOrderModal }) {
               decoding="async"
               responsiveWidths={RESPONSIVE_IMAGE_WIDTHS.hero}
               sourceWidth={IMAGE_SOURCE_WIDTHS.hero}
+              preferLocal={index === 0}
               sizes={
                 index === 0 ? IMAGE_SIZES.hero : IMAGE_SIZES.heroTallCover
               }

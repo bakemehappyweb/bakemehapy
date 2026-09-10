@@ -55,6 +55,7 @@ function EditorialImage({
   height = "520",
   loading = "lazy",
   sourceWidth = 1586,
+  preferLocal = false,
 }) {
   return (
     <Reveal
@@ -73,6 +74,7 @@ function EditorialImage({
         showPlaceholder={loading === "eager"}
         responsiveWidths={RESPONSIVE_IMAGE_WIDTHS.product}
         sourceWidth={sourceWidth}
+        preferLocal={preferLocal}
         sizes={IMAGE_SIZES.editorial}
         width={width}
         height={height}
@@ -129,6 +131,7 @@ export default function About() {
             height="345"
             loading="eager"
             sourceWidth={1536}
+            preferLocal
           />
         </div>
       </section>

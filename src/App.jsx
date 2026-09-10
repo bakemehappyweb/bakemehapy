@@ -21,19 +21,53 @@ import {
   preloadProductAssets,
 } from "./utils/assets";
 
-const AboutPage = lazy(() => import("./pages/AboutPage"));
-const loadCatalogPage = () => import("./pages/CatalogPage");
-const CatalogPage = lazy(loadCatalogPage);
-const OrderPage = lazy(() => import("./pages/OrderPage"));
-const ProductPage = lazy(() => import("./pages/ProductPage"));
+function createPreloadablePage(loader) {
+  let LoadedPage;
+  let modulePromise;
+
+  const preload = () => {
+    if (!modulePromise) {
+      modulePromise = loader().then((module) => {
+        LoadedPage = module.default;
+        return module;
+      });
+    }
+
+    return modulePromise;
+  };
+
+  const LazyPage = lazy(preload);
+
+  function PreloadablePage(props) {
+    if (LoadedPage) return <LoadedPage {...props} />;
+
+    return <LazyPage {...props} />;
+  }
+
+  return [PreloadablePage, preload];
+}
+
+const [AboutPage, loadAboutPage] = createPreloadablePage(() =>
+  import("./pages/AboutPage"),
+);
+const [CatalogPage, loadCatalogPage] = createPreloadablePage(() =>
+  import("./pages/CatalogPage"),
+);
+const [OrderPage, loadOrderPage] = createPreloadablePage(() =>
+  import("./pages/OrderPage"),
+);
+const [ProductPage, loadProductPage] = createPreloadablePage(() =>
+  import("./pages/ProductPage"),
+);
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 const catalogProducts = products.filter((product) =>
   categories.includes(product.category),
 );
 
-function preloadAboutImage() {
+function preloadAboutImage(fetchPriority = "high") {
   return preloadImageAsset(IMAGE_ASSETS.aboutPrimary, {
-    fetchPriority: "high",
+    fetchPriority,
+    preferLocal: true,
     responsiveWidths: RESPONSIVE_IMAGE_WIDTHS.product,
     sizes: IMAGE_SIZES.editorial,
     sourceWidth: 1536,
@@ -43,6 +77,7 @@ function preloadAboutImage() {
 function preloadHeroImage() {
   return preloadImageAsset(IMAGE_ASSETS.heroPrimary, {
     fetchPriority: "high",
+    preferLocal: true,
     responsiveWidths: RESPONSIVE_IMAGE_WIDTHS.hero,
     sizes: IMAGE_SIZES.hero,
     sourceWidth: IMAGE_SOURCE_WIDTHS.hero,
@@ -148,25 +183,36 @@ export default function App() {
     let cancelled = false;
     let idleId;
     let usesIdleCallback = false;
-    const warmCatalog = () => {
+    const warmPrimaryRoutes = () => {
       if (cancelled) return;
-      void loadCatalogPage();
-      void preloadCatalogPreview("/tienda");
+      void Promise.allSettled([
+        loadCatalogPage(),
+        loadAboutPage(),
+        loadOrderPage(),
+        loadProductPage(),
+      ]);
+
+      if (!window.navigator.connection?.saveData) {
+        void preloadCatalogPreview("/tienda");
+        void preloadAboutImage("low");
+      }
     };
-    const scheduleCatalogWarmup = () => {
+    const scheduleNavigationWarmup = () => {
       if (cancelled) return;
 
       if ("requestIdleCallback" in window) {
         usesIdleCallback = true;
-        idleId = window.requestIdleCallback(warmCatalog, { timeout: 2000 });
+        idleId = window.requestIdleCallback(warmPrimaryRoutes, {
+          timeout: 1200,
+        });
       } else {
-        idleId = window.setTimeout(warmCatalog, 300);
+        idleId = window.setTimeout(warmPrimaryRoutes, 250);
       }
     };
 
     // El hero ya se solicita desde el <head>. Esta llamada comparte esa descarga
-    // y posterga la precarga de Tienda hasta que la imagen principal esté lista.
-    void preloadHeroImage().finally(scheduleCatalogWarmup);
+    // y posterga el resto hasta que el contenido visual principal esté listo.
+    void preloadHeroImage().finally(scheduleNavigationWarmup);
 
     return () => {
       cancelled = true;
@@ -255,11 +301,18 @@ export default function App() {
       }
 
       if (pathname === "/quienes-somos") {
+        void loadAboutPage();
         void preloadAboutImage();
         return;
       }
 
+      if (pathname === "/pedido") {
+        void loadOrderPage();
+        return;
+      }
+
       if (pathname.startsWith("/producto/")) {
+        void loadProductPage();
         const productId = Number.parseInt(pathname.split("/").pop(), 10);
         const product = products.find((item) => item.id === productId);
         if (product) void preloadProductAssets(product);

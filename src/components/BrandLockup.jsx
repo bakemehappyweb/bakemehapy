@@ -62,6 +62,7 @@ export default function BrandLockup({
         decoding="async"
         responsiveWidths={RESPONSIVE_IMAGE_WIDTHS.logo}
         sourceWidth={IMAGE_SOURCE_WIDTHS.logo}
+        preferLocal
         sizes={IMAGE_SIZES.logo}
         width="512"
         height="512"

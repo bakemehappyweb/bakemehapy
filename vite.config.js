@@ -100,9 +100,9 @@ function getInitialImagePreloadScript(assetBaseUrl) {
       const slash = source.lastIndexOf("/");
       return source.slice(0, slash) + "/_responsive/" + source.slice(slash + 1, -5) + "-" + width + ".webp";
     };
-    const addPreload = ([source, version], sizes, priority, responsiveWidths = widths, sourceWidth = ${IMAGE_SOURCE_WIDTHS.product}) => {
+    const addPreload = ([source, version], sizes, priority, responsiveWidths = widths, sourceWidth = ${IMAGE_SOURCE_WIDTHS.product}, preferLocal = false) => {
       if (!source) return;
-      const base = assetBase && !failed.includes(source) ? assetBase : "";
+      const base = !preferLocal && assetBase && !failed.includes(source) ? assetBase : "";
       const url = (path) => base + encodePath(path) + (version ? "?v=" + encodeURIComponent(version) : "");
       const link = document.createElement("link");
       link.rel = "preload";
@@ -115,13 +115,13 @@ function getInitialImagePreloadScript(assetBaseUrl) {
       document.head.append(link);
     };
     const pathname = location.pathname.length > 1 ? location.pathname.replace(/\\/+$/, "") : "/";
-    addPreload(logo, ${JSON.stringify(IMAGE_SIZES.logo)}, "high", ${JSON.stringify(RESPONSIVE_IMAGE_WIDTHS.logo)}, ${IMAGE_SOURCE_WIDTHS.logo});
+    addPreload(logo, ${JSON.stringify(IMAGE_SIZES.logo)}, "high", ${JSON.stringify(RESPONSIVE_IMAGE_WIDTHS.logo)}, ${IMAGE_SOURCE_WIDTHS.logo}, true);
     if (pathname === "/") {
-      addPreload(hero, ${JSON.stringify(IMAGE_SIZES.hero)}, "high", ${JSON.stringify(RESPONSIVE_IMAGE_WIDTHS.hero)}, ${IMAGE_SOURCE_WIDTHS.hero});
+      addPreload(hero, ${JSON.stringify(IMAGE_SIZES.hero)}, "high", ${JSON.stringify(RESPONSIVE_IMAGE_WIDTHS.hero)}, ${IMAGE_SOURCE_WIDTHS.hero}, true);
       return;
     }
     if (pathname === "/quienes-somos") {
-      addPreload(about, ${JSON.stringify(IMAGE_SIZES.editorial)}, "high", ${JSON.stringify(RESPONSIVE_IMAGE_WIDTHS.product)}, 1536);
+      addPreload(about, ${JSON.stringify(IMAGE_SIZES.editorial)}, "high", ${JSON.stringify(RESPONSIVE_IMAGE_WIDTHS.product)}, 1536, true);
       return;
     }
     if (pathname === "/tienda") {
@@ -150,37 +150,22 @@ export default defineConfig(({ mode }) => {
       {
         name: "bakemehappy-site-url",
         transformIndexHtml(html) {
-          const tags = [
-            {
-              tag: "script",
-              children: getInitialImagePreloadScript(assetBaseUrl),
-              injectTo: "head-prepend",
-            },
-          ];
+          const connectionHints = assetOrigin
+            ? [
+                `<link rel="dns-prefetch" href="${assetOrigin}">`,
+                `<link rel="preconnect" href="${assetOrigin}" crossorigin="anonymous">`,
+              ]
+            : [];
+          const initialImageHints = [
+            ...connectionHints,
+            `<script>${getInitialImagePreloadScript(assetBaseUrl)}</script>`,
+          ].join("\n    ");
 
-          if (assetOrigin) {
-            tags.unshift(
-              {
-                tag: "link",
-                attrs: { rel: "dns-prefetch", href: assetOrigin },
-                injectTo: "head-prepend",
-              },
-              {
-                tag: "link",
-                attrs: {
-                  rel: "preconnect",
-                  href: assetOrigin,
-                  crossorigin: "anonymous",
-                },
-                injectTo: "head-prepend",
-              },
-            );
-          }
-
-          return {
-            html: html.replaceAll("__SITE_URL__", siteUrl),
-            tags,
-          };
+          // El marcador está justo después de `meta viewport`: suficientemente
+          // temprano para ganar prioridad, pero con el ancho móvil ya resuelto.
+          return html
+            .replaceAll("__SITE_URL__", siteUrl)
+            .replace("<!--__INITIAL_IMAGE_HINTS__-->", initialImageHints);
         },
       },
     ],

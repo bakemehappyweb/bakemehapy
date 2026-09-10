@@ -22,13 +22,19 @@ export default function AssetImage({
   responsiveWidths = [],
   showPlaceholder = false,
   sourceWidth,
+  preferLocal = false,
   loadingIndicatorDelay = 0,
   loading = "eager",
   ...imageProps
 }) {
   const localSource = getLocalAssetUrl(src);
-  const remoteSource = getAssetUrl(src);
-  const remoteSourceSet = getAssetSrcSet(src, responsiveWidths, sourceWidth);
+  const remoteSource = preferLocal ? localSource : getAssetUrl(src);
+  const remoteSourceSet = getAssetSrcSet(
+    src,
+    responsiveWidths,
+    sourceWidth,
+    preferLocal ? { local: true } : undefined,
+  );
   const localSourceSet = getAssetSrcSet(src, responsiveWidths, sourceWidth, {
     local: true,
   });
@@ -46,7 +52,8 @@ export default function AssetImage({
     );
   const [isTimeoutArmed, setIsTimeoutArmed] = useState(loading !== "lazy");
   const imageRef = useRef(null);
-  const requestedAssetRef = useRef(src);
+  const requestKey = `${preferLocal ? "local" : "automatic"}:${src}`;
+  const requestedAssetRef = useRef(requestKey);
   const attemptedLocalFallbackRef = useRef(remoteSource === localSource);
   const isReady = loadState === "ready";
   const hasError = loadState === "error";
@@ -57,13 +64,13 @@ export default function AssetImage({
   const resolvedSourceSet = isUsingR2 ? remoteSourceSet : localSourceSet;
 
   useEffect(() => {
-    if (requestedAssetRef.current === src) return;
+    if (requestedAssetRef.current === requestKey) return;
 
-    requestedAssetRef.current = src;
+    requestedAssetRef.current = requestKey;
     attemptedLocalFallbackRef.current = remoteSource === localSource;
     setResolvedSource(remoteSource);
     setLoadState(hasPreloadedImageAsset(src) ? "ready" : "loading");
-  }, [localSource, remoteSource, src]);
+  }, [localSource, remoteSource, requestKey, src]);
 
   useEffect(() => {
     if (loading !== "lazy") {

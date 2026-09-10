@@ -280,6 +280,7 @@ export function preloadImageAsset(
   source,
   {
     fetchPriority = "auto",
+    preferLocal = false,
     responsiveWidths = RESPONSIVE_IMAGE_WIDTHS.product,
     sizes = IMAGE_SIZES.productDetail,
     sourceWidth = IMAGE_SOURCE_WIDTHS.product,
@@ -287,12 +288,13 @@ export function preloadImageAsset(
 ) {
   if (typeof Image === "undefined" || !source) return Promise.resolve(false);
 
-  const remoteSource = getAssetUrl(source);
   const localSource = getLocalAssetUrl(source);
+  const remoteSource = preferLocal ? localSource : getAssetUrl(source);
   const remoteSourceSet = getAssetSrcSet(
     source,
     responsiveWidths,
     sourceWidth,
+    preferLocal ? { local: true } : undefined,
   );
   const localSourceSet = getAssetSrcSet(source, responsiveWidths, sourceWidth, {
     local: true,
