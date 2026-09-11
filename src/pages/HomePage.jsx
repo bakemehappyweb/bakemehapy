@@ -1,19 +1,17 @@
-import Contact from "../components/Contact";
-import BestSellers from "../components/BestSellers";
-import FAQ from "../components/FAQ";
-import FeaturedGallery from "../components/FeaturedGallery";
+import { lazy, Suspense } from "react";
 import Hero from "../components/Hero";
-import Testimonials from "../components/Testimonials";
+
+const HomeBelowFold = lazy(() => import("./HomeBelowFold"));
 
 export default function HomePage({ onOpenOrderModal }) {
   return (
     <>
       <Hero onOpenOrderModal={onOpenOrderModal} />
-      <BestSellers />
-      <FeaturedGallery onOpenOrderModal={onOpenOrderModal} />
-      <FAQ />
-      <Testimonials />
-      <Contact />
+      <Suspense
+        fallback={<div className="min-h-[100svh] bg-cream" aria-hidden="true" />}
+      >
+        <HomeBelowFold onOpenOrderModal={onOpenOrderModal} />
+      </Suspense>
     </>
   );
 }

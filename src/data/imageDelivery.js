@@ -19,7 +19,9 @@ export function getCatalogPreloadCount(isDesktop) {
 export const RESPONSIVE_IMAGE_WIDTHS = Object.freeze({
   product: Object.freeze([480, 960, 1200]),
   galleryPreview: Object.freeze([960, 1200]),
-  hero: Object.freeze([800, 1400]),
+  // 1200 px cubre mÃ³viles de 390 px a DPR 3 sin obligarlos a descargar
+  // la variante de 1400 px. 800 y 1400 siguen cubriendo DPR menores y PC.
+  hero: Object.freeze([800, 1200, 1400]),
   logo: Object.freeze([128, 192]),
 });
 

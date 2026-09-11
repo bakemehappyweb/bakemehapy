@@ -1,5 +1,4 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import CustomOrderModal from "./components/CustomOrderModal";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import Seo from "./components/Seo";
@@ -21,14 +20,14 @@ import {
   preloadProductAssets,
 } from "./utils/assets";
 
-function createPreloadablePage(loader) {
-  let LoadedPage;
+function createPreloadableComponent(loader) {
+  let LoadedComponent;
   let modulePromise;
 
   const preload = () => {
     if (!modulePromise) {
       modulePromise = loader().then((module) => {
-        LoadedPage = module.default;
+        LoadedComponent = module.default;
         return module;
       });
     }
@@ -36,28 +35,31 @@ function createPreloadablePage(loader) {
     return modulePromise;
   };
 
-  const LazyPage = lazy(preload);
+  const LazyComponent = lazy(preload);
 
-  function PreloadablePage(props) {
-    if (LoadedPage) return <LoadedPage {...props} />;
+  function PreloadableComponent(props) {
+    if (LoadedComponent) return <LoadedComponent {...props} />;
 
-    return <LazyPage {...props} />;
+    return <LazyComponent {...props} />;
   }
 
-  return [PreloadablePage, preload];
+  return [PreloadableComponent, preload];
 }
 
-const [AboutPage, loadAboutPage] = createPreloadablePage(() =>
+const [AboutPage, loadAboutPage] = createPreloadableComponent(() =>
   import("./pages/AboutPage"),
 );
-const [CatalogPage, loadCatalogPage] = createPreloadablePage(() =>
+const [CatalogPage, loadCatalogPage] = createPreloadableComponent(() =>
   import("./pages/CatalogPage"),
 );
-const [OrderPage, loadOrderPage] = createPreloadablePage(() =>
+const [OrderPage, loadOrderPage] = createPreloadableComponent(() =>
   import("./pages/OrderPage"),
 );
-const [ProductPage, loadProductPage] = createPreloadablePage(() =>
+const [ProductPage, loadProductPage] = createPreloadableComponent(() =>
   import("./pages/ProductPage"),
+);
+const [CustomOrderModal, loadCustomOrderModal] = createPreloadableComponent(
+  () => import("./components/CustomOrderModal"),
 );
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 const catalogProducts = products.filter((product) =>
@@ -166,6 +168,21 @@ function PageLoadingFallback() {
   );
 }
 
+function OrderModalLoadingFallback() {
+  return (
+    <div
+      className="fixed inset-0 z-[120] grid place-items-center bg-ink/65 p-4 backdrop-blur-sm"
+      role="status"
+      aria-live="polite"
+    >
+      <span className="inline-flex items-center gap-3 rounded-full bg-white px-5 py-3 text-sm font-semibold text-plum shadow-lift">
+        <span className="h-5 w-5 animate-spin rounded-full border-2 border-lavender border-t-plum" />
+        Preparando formulario...
+      </span>
+    </div>
+  );
+}
+
 export default function App() {
   const [currentLocation, setCurrentLocation] = useState(getCurrentLocation);
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
@@ -190,6 +207,7 @@ export default function App() {
         loadAboutPage(),
         loadOrderPage(),
         loadProductPage(),
+        loadCustomOrderModal(),
       ]);
 
       if (!window.navigator.connection?.saveData) {
@@ -377,10 +395,14 @@ export default function App() {
       </main>
       <Footer />
       <WhatsAppFloat />
-      <CustomOrderModal
-        isOpen={isOrderModalOpen}
-        onClose={() => setIsOrderModalOpen(false)}
-      />
+      {isOrderModalOpen && (
+        <Suspense fallback={<OrderModalLoadingFallback />}>
+          <CustomOrderModal
+            isOpen
+            onClose={() => setIsOrderModalOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
