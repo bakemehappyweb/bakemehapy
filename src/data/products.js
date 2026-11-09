@@ -143,7 +143,7 @@ const existingProducts = [
       "Acabado con fudge",
       "Ingredientes de primera calidad",
     ],
-    prices: ["22 cm: S/ 80", "28 cm: S/ 150"],
+    prices: ["22 cm: S/ 90", "28 cm: S/ 150"],
   },
   {
     id: 8,
@@ -166,7 +166,7 @@ const existingProducts = [
       "Frosting de queso crema",
       "Elaboracion artesanal",
     ],
-    prices: ["22 cm: S/ 80", "28 cm: S/ 150"],
+    prices: ["22 cm: S/ 90", "28 cm: S/ 150"],
   },
   {
     id: 9,
@@ -185,7 +185,7 @@ const existingProducts = [
     flavors: ["Bizcocho de chocolate"],
     fillings: ["Fudge de olla"],
     includes: ["Cobertura de fudge", "Receta tradicional", "Sabor intenso"],
-    prices: ["22 cm: S/ 80", "28 cm: S/ 150"],
+    prices: ["22 cm: S/ 90", "28 cm: S/ 150"],
   },
   {
     id: 10,
@@ -257,7 +257,7 @@ const existingProducts = [
       `${classicBasePath}/torta damero`,
     ),
     imagePosition: checkerboardCakeImages[0].position,
-    servings: "22 cm y 28 cm",
+    servings: "28 cm",
     details:
       "Una torta de presentacion llamativa y sabor clasico, combinando vainilla y chocolate en un formato tradicional que encanta por dentro y por fuera.",
     flavors: ["Queque marmoleado de chocolate y vainilla"],
@@ -267,7 +267,7 @@ const existingProducts = [
       "Combinacion de sabores",
       "Perfecta para compartir",
     ],
-    prices: ["22 cm: S/ 80", "28 cm: S/ 150"],
+    prices: ["28 cm: S/ 150"],
   },
   {
     id: 13,
