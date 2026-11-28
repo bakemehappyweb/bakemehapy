@@ -12,6 +12,7 @@ export default function ProductCard({
   product,
   priority = false,
   highPriority = priority,
+  imageSizes = IMAGE_SIZES.catalogCard,
 }) {
   const mainPrice = getProductPriceLabel(product);
   const showTwoTierTag =
@@ -41,7 +42,7 @@ export default function ProductCard({
           showPlaceholder={priority}
           responsiveWidths={RESPONSIVE_IMAGE_WIDTHS.product}
           sourceWidth={IMAGE_SOURCE_WIDTHS.product}
-          sizes={IMAGE_SIZES.catalogCard}
+          sizes={imageSizes}
           width="560"
           height="448"
         />

@@ -726,11 +726,6 @@ export const sizeGuide = {
       dimensions: "14 cm de diametro / 7 cm de alto",
     },
     {
-      name: "Mini torta",
-      portions: "1 a 2 porciones",
-      dimensions: "Formato individual decorado",
-    },
-    {
       name: "Corazon 20",
       portions: "20 porciones",
       dimensions: "17 cm de ancho / 12 cm de alto",

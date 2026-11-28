@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import ProductCard from "./ProductCard";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
+import { IMAGE_SIZES } from "../data/imageDelivery";
 import { products } from "../data/products";
 
 const bestSellerProductIds = [110, 144, 7, 114];
@@ -38,7 +39,7 @@ export default function BestSellers() {
           />
         </div>
 
-        <div className="mt-10 grid gap-4 min-[420px]:grid-cols-2 sm:gap-6 md:mt-12 xl:grid-cols-4">
+        <div className="mt-10 grid grid-cols-2 gap-3 min-[420px]:gap-4 sm:gap-6 md:mt-12 xl:grid-cols-4">
           {bestSellerProducts.map((product, index) => (
             <Reveal
               key={product.id}
@@ -51,7 +52,7 @@ export default function BestSellers() {
                   aria-hidden="true"
                 />
               )}
-              <ProductCard product={product} />
+              <ProductCard product={product} imageSizes={IMAGE_SIZES.bestSellerCard} />
             </Reveal>
           ))}
         </div>
