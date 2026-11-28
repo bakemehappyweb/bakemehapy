@@ -33,7 +33,7 @@ export const IMAGE_SOURCE_WIDTHS = Object.freeze({
 
 export const IMAGE_SIZES = Object.freeze({
   catalogCard:
-    "(min-width: 1800px) 290px, (min-width: 1280px) calc((100vw - 460px) / 3), (min-width: 1024px) calc((100vw - 426px) / 2), (min-width: 768px) calc((100vw - 112px) / 3), (min-width: 640px) calc((100vw - 88px) / 2), (min-width: 420px) calc((100vw - 56px) / 2), calc(100vw - 44px)",
+    "(min-width: 1800px) 290px, (min-width: 1280px) calc((100vw - 460px) / 3), (min-width: 1024px) calc((100vw - 426px) / 2), (min-width: 768px) calc((100vw - 112px) / 3), (min-width: 640px) calc((100vw - 88px) / 2), (min-width: 420px) calc((100vw - 56px) / 2), calc((100vw - 52px) / 2)",
   bestSellerCard:
     "(min-width: 1280px) 286px, (min-width: 640px) calc((100vw - 88px) / 2), (min-width: 420px) calc((100vw - 56px) / 2), calc((100vw - 52px) / 2)",
   productDetail:
