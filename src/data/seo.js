@@ -92,7 +92,7 @@ function getBusinessStructuredData() {
           longitude: -79.046463,
         },
         areaServed: "Trujillo, Perú",
-        hasMap: SITE_CONFIG.mapsUrl,
+        ...(SITE_CONFIG.showContactMap ? { hasMap: SITE_CONFIG.mapsUrl } : {}),
         sameAs: [SITE_CONFIG.instagramUrl],
         openingHours: "Mo-Sa 09:00-21:00",
       },
